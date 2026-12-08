@@ -1,59 +1,102 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ScholarHub
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+ScholarHub is a public scholarship discovery and guidance platform for Pakistani students seeking national (Pakistan) and international scholarships, built with **Laravel 12, Blade, Tailwind CSS v4 (Vite), plain JavaScript, and MySQL / SQLite**.
 
-## About Laravel
+See [docs/SRS.md](docs/SRS.md) for the full Software Requirements Specification and architecture details.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Public Discovery (No Login Required):**
+  - Home page with search, National/International entry cards, Closing Soon, Latest Open, Degree Levels, and Country Guides
+  - Browse & filter (`/scholarships`, `/national`, `/international`) by type, country, degree level, field of study, funding type, IELTS/EPC requirement, application fee, keyword, and sort order
+  - Scholarship detail pages with benefits, eligibility, live deadline countdown, printable document checklist (`@media print`), numbered application steps, official portal link, and verification date
+  - Monthly Deadlines calendar (`/deadlines`), How to Apply 9-step roadmap (`/how-to-apply`), Level Guidance (`/levels/{slug}`), Country Guides (`/countries/{slug}`), and Guides/Articles/Sample Letters (`/library/{type}`)
+  - Public Submit a Scholarship (`/submit`) and Contact (`/contact`) forms with validation, rate limiting, and honeypot anti-spam
+  - SEO meta tags, Open Graph image (`public/images/og-scholarhub.png`), custom 404 page, and dynamic `/sitemap.xml`
+- **Admin Panel (`/admin`):**
+  - Admin-only login (no public registration) + Change Password (`/admin/password`)
+  - Dashboard metrics (published, drafts, closing this week, pending submissions, unread messages, stale verifications)
+  - Scholarships CRUD with repeatable documents & steps, cycle duplication (`Duplicate for Next Cycle`), and quick verification
+  - Countries & Guides, Degree Levels, Fields of Study, and Library Content CRUD
+  - Public Submissions review, Contact Messages inbox, and 60-day/expired Verification Queue (`/admin/verification`)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Local Development Setup
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
+npm run build
+php artisan migrate --seed
+php artisan serve
+```
 
-## Laravel Sponsors
+> **Windows PowerShell note:** If `npm` is blocked by execution policy, use `npm.cmd install` and `npm.cmd run build`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Default seeded admin credentials come from `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env` (configured in `config/scholarhub.php`). **Always set a strong `ADMIN_PASSWORD` before seeding in production.**
 
-### Premium Partners
+### Running Tests & Code Style Checks
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+php artisan test
+php vendor/bin/pint --test
+```
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Production Deployment Checklist
 
-## Code of Conduct
+1. **Server & Hosting Prerequisites**
+   - PHP 8.2+ (with `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `gd`)
+   - MySQL 8+ database
+   - Domain name with valid SSL/TLS certificate (HTTPS enforced)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+2. **Environment Configuration (`.env`)**
+   ```env
+   APP_NAME=ScholarHub
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://yourdomain.com
+   APP_TIMEZONE=Asia/Karachi
 
-## Security Vulnerabilities
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=scholarhub
+   DB_USERNAME=scholarhub_user
+   DB_PASSWORD=your_strong_db_password
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   MAIL_MAILER=smtp
+   MAIL_HOST=your_smtp_host
+   MAIL_PORT=587
+   MAIL_USERNAME=your_smtp_user
+   MAIL_PASSWORD=your_smtp_password
+   MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+   MAIL_FROM_NAME="${APP_NAME}"
 
-## License
+   ADMIN_NAME="ScholarHub Admin"
+   ADMIN_EMAIL="admin@yourdomain.com"
+   ADMIN_PASSWORD="use-a-strong-unique-password"
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+3. **Install Dependencies, Build Assets & Migrate**
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build
+   php artisan migrate --force
+   php artisan db:seed --force
+   php artisan storage:link
+   php artisan optimize
+   ```
+
+4. **Post-Deploy Verification & Security**
+   - Configure your web server (Nginx/Apache) to redirect all HTTP traffic to **HTTPS** and point the document root to `public/`.
+   - Verify `/sitemap.xml` and `/robots.txt` return HTTP `200` with production domain URLs.
+   - Log in at `/admin/login` and immediately change the admin password at `/admin/password` (or rotate it before launch).
+   - Review the draft entries seeded by `FlagshipDraftsSeeder` in `/admin/scholarships`, verify official deadlines/eligibility on each official site, and publish only verified scholarships.
+   - Configure automated **daily MySQL backups** (via hosting control panel or cron `mysqldump` to off-site storage) and verify a test restore.
